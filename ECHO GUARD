@@ -314,7 +314,7 @@ const questions = [
   },
 
   {
-    audio: "sounds/train.mp3",
+    audio: "sounds/train-horn.mp3",
     answer: 3,
     options: [
       "เสียงรถยนต์",

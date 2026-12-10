@@ -1,0 +1,706 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ECHO GUARD - Sound Challenge</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #101827;
+  color: #ffffff;
+  font-family: Arial, sans-serif;
+  text-align: center;
+  min-height: 100vh;
+}
+
+.container {
+  width: 92%;
+  max-width: 600px;
+  margin: auto;
+  padding: 25px 10px;
+}
+
+h1 {
+  color: #f6ae45;
+  font-size: 38px;
+  letter-spacing: 3px;
+}
+
+.subtitle {
+  color: #aab6c8;
+}
+
+.panel {
+  background: #1c293c;
+  border: 1px solid #34445c;
+  border-radius: 18px;
+  padding: 24px;
+  margin-top: 20px;
+}
+
+button {
+  width: 100%;
+  min-height: 55px;
+  margin: 7px 0;
+  padding: 14px;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  background: #34465f;
+  color: white;
+  font-size: 17px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:focus-visible {
+  outline: 4px solid #ffd166;
+  outline-offset: 3px;
+}
+
+button:disabled {
+  cursor: default;
+  opacity: 1;
+}
+
+button:hover:not(:disabled) {
+  filter: brightness(1.2);
+}
+
+.primary {
+  background: #ed9d36;
+  color: #142033;
+}
+
+.choice {
+  text-align: left;
+  background: #263750;
+  border-color: #41536d;
+}
+
+.choice.correct {
+  background: #16734c;
+  border-color: #38d996;
+}
+
+.choice.wrong {
+  background: #a83b45;
+  border-color: #ff7c85;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.sound {
+  font-size: 55px;
+  margin: 15px;
+}
+
+.timer {
+  font-size: 42px;
+  color: #ffbd59;
+  font-weight: bold;
+  margin: 10px;
+}
+
+.timer.danger {
+  color: #ff6464;
+}
+
+.status {
+  min-height: 60px;
+  margin: 15px 0;
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+.progress {
+  height: 9px;
+  background: #34445c;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.bar {
+  height: 100%;
+  background: #f6ae45;
+  width: 0%;
+  transition: width .3s;
+}
+
+.rank {
+  color: #ffbd59;
+  font-size: 25px;
+  font-weight: bold;
+  margin: 20px 0;
+}
+
+.small {
+  color: #aab6c8;
+  font-size: 14px;
+}
+
+@media(max-width: 420px) {
+  h1 { font-size: 30px; }
+  .panel { padding: 17px; }
+  button { font-size: 16px; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<!-- หน้าแรก -->
+<section id="home">
+
+  <h1>ECHO GUARD</h1>
+  <p class="subtitle">SOUND CHALLENGE</p>
+
+  <div class="panel">
+    <div class="sound">🔊</div>
+
+    <h2>ผู้พิทักษ์เสียง</h2>
+
+    <p>
+      ฝึกฟังและแยกแยะเสียงสัญญาณอันตราย
+    </p>
+
+    <p class="small">
+      ฟังเสียงให้ดี เลือกคำตอบให้ถูกต้อง
+      ภายในเวลาที่กำหนด
+    </p>
+
+    <button class="primary" onclick="startGame()">
+      ▶ เริ่มเกม
+    </button>
+  </div>
+
+  <p class="small">
+    เลือกคำตอบด้วยปุ่ม 1–4 หรือแตะหน้าจอ
+  </p>
+
+</section>
+
+
+<!-- หน้าเล่นเกม -->
+<section id="game" class="hidden">
+
+  <h2>MISSION: IDENTIFY THE SOUND</h2>
+
+  <div class="progress">
+    <div class="bar" id="bar"></div>
+  </div>
+
+  <p id="questionNumber">ข้อ 1</p>
+
+  <div class="panel">
+
+    <div class="sound">🔊</div>
+
+    <h3>คุณได้ยินเสียงอะไร?</h3>
+
+    <button class="primary" onclick="playSound()">
+      ▶ ฟังเสียงอีกครั้ง
+    </button>
+
+    <div class="timer" id="timer">15</div>
+
+    <p class="small">วินาทีที่เหลือ</p>
+
+  </div>
+
+  <div id="choices"></div>
+
+  <div
+    class="status"
+    id="status"
+    role="status"
+    aria-live="assertive">
+    ตั้งใจฟังเสียงให้ดี!
+  </div>
+
+  <p class="small">
+    คะแนน:
+    <span id="score">0</span>
+  </p>
+
+</section>
+
+
+<!-- หน้าสรุป -->
+<section id="result" class="hidden">
+
+  <h1>MISSION COMPLETE</h1>
+
+  <div class="panel">
+
+    <div class="sound">🏆</div>
+
+    <h2>ผลการทดสอบ</h2>
+
+    <h2 id="finalScore">0 คะแนน</h2>
+
+    <p id="accuracy"></p>
+
+    <div class="rank" id="rank"></div>
+
+    <p id="rankDescription"></p>
+
+    <button class="primary" onclick="startGame()">
+      เล่นอีกครั้ง
+    </button>
+
+    <button onclick="goHome()">
+      กลับหน้าหลัก
+    </button>
+
+  </div>
+
+</section>
+
+<audio id="audio" preload="none"></audio>
+
+</div>
+
+
+<script>
+
+// ===================================
+// ข้อมูลคำถามและไฟล์เสียง
+// ===================================
+
+const questions = [
+
+  {
+    audio: "sounds/car-horn.mp3",
+    answer: 0,
+    options: [
+      "เสียงแตรรถยนต์",
+      "เสียงรถพยาบาล",
+      "เสียงนกร้อง",
+      "เสียงโทรศัพท์"
+    ]
+  },
+
+  {
+    audio: "sounds/ambulance.mp3",
+    answer: 1,
+    options: [
+      "เสียงรถไฟ",
+      "เสียงไซเรนรถพยาบาล",
+      "เสียงนาฬิกาปลุก",
+      "เสียงแตรรถ"
+    ]
+  },
+
+  {
+    audio: "sounds/fire-alarm.mp3",
+    answer: 2,
+    options: [
+      "เสียงน้ำไหล",
+      "เสียงเครื่องบิน",
+      "เสียงสัญญาณเตือนไฟไหม้",
+      "เสียงโทรศัพท์"
+    ]
+  },
+
+  {
+    audio: "sounds/train.mp3",
+    answer: 3,
+    options: [
+      "เสียงรถยนต์",
+      "เสียงฝนตก",
+      "เสียงแตรเรือ",
+      "เสียงรถไฟ"
+    ]
+  }
+
+];
+
+
+// ===================================
+// ตัวแปรเกม
+// ===================================
+
+let current = 0;
+let score = 0;
+let correctCount = 0;
+let timeLeft = 15;
+let timerInterval = null;
+let nextTimeout = null;
+let answered = false;
+
+const audio = document.getElementById("audio");
+
+
+// ===================================
+// เปลี่ยนหน้า
+// ===================================
+
+function showPage(page) {
+
+  ["home", "game", "result"].forEach(id => {
+    document.getElementById(id)
+      .classList.add("hidden");
+  });
+
+  document.getElementById(page)
+    .classList.remove("hidden");
+
+}
+
+
+// ===================================
+// ล้างเวลาและเสียง
+// ===================================
+
+function stopGameActivity() {
+
+  clearInterval(timerInterval);
+  clearTimeout(nextTimeout);
+
+  audio.pause();
+
+}
+
+
+// ===================================
+// เริ่มเกม
+// ===================================
+
+function startGame() {
+
+  stopGameActivity();
+
+  current = 0;
+  score = 0;
+  correctCount = 0;
+
+  document.getElementById("score").textContent = 0;
+
+  showPage("game");
+
+  loadQuestion();
+
+}
+
+
+// ===================================
+// โหลดคำถาม
+// ===================================
+
+function loadQuestion() {
+
+  stopGameActivity();
+
+  if (current >= questions.length) {
+    endGame();
+    return;
+  }
+
+  answered = false;
+  timeLeft = 15;
+
+  const q = questions[current];
+
+  document.getElementById("questionNumber")
+    .textContent =
+    `ข้อ ${current + 1} / ${questions.length}`;
+
+  document.getElementById("timer").textContent = 15;
+
+  document.getElementById("timer")
+    .classList.remove("danger");
+
+  document.getElementById("status")
+    .textContent = "ตั้งใจฟังเสียงให้ดี!";
+
+  document.getElementById("bar").style.width =
+    (current / questions.length * 100) + "%";
+
+  const choices = document.getElementById("choices");
+
+  choices.innerHTML = "";
+
+  q.options.forEach((option, index) => {
+
+    const button = document.createElement("button");
+
+    button.className = "choice";
+
+    button.textContent =
+      `${index + 1}. ${option}`;
+
+    button.onclick = () => selectAnswer(index);
+
+    choices.appendChild(button);
+
+  });
+
+  playSound();
+
+  startTimer();
+
+}
+
+
+// ===================================
+// เล่นเสียง
+// ===================================
+
+function playSound() {
+
+  if (answered) return;
+
+  const q = questions[current];
+
+  audio.pause();
+  audio.currentTime = 0;
+  audio.src = q.audio;
+
+  audio.play().catch(() => {
+
+    document.getElementById("status")
+      .textContent =
+      "ไม่สามารถเล่นเสียงได้ กรุณาตรวจสอบไฟล์เสียง";
+
+  });
+
+}
+
+
+// ===================================
+// จับเวลา
+// ===================================
+
+function startTimer() {
+
+  clearInterval(timerInterval);
+
+  timerInterval = setInterval(() => {
+
+    if (answered) return;
+
+    timeLeft--;
+
+    document.getElementById("timer")
+      .textContent = timeLeft;
+
+    if (timeLeft <= 5) {
+
+      document.getElementById("timer")
+        .classList.add("danger");
+
+    }
+
+    if (timeLeft <= 0) {
+
+      clearInterval(timerInterval);
+
+      selectAnswer(-1);
+
+    }
+
+  }, 1000);
+
+}
+
+
+// ===================================
+// ตรวจคำตอบและเฉลย
+// ===================================
+
+function selectAnswer(choice) {
+
+  if (answered) return;
+
+  answered = true;
+
+  clearInterval(timerInterval);
+
+  audio.pause();
+
+  const q = questions[current];
+
+  const buttons =
+    document.querySelectorAll(".choice");
+
+  buttons.forEach((button, index) => {
+
+    button.disabled = true;
+
+    if (index === q.answer) {
+      button.classList.add("correct");
+    }
+
+    if (index === choice && choice !== q.answer) {
+      button.classList.add("wrong");
+    }
+
+  });
+
+
+  // ตอบถูก
+
+  if (choice === q.answer) {
+
+    score += 100 + (timeLeft * 5);
+
+    correctCount++;
+
+    document.getElementById("status")
+      .textContent =
+      "✓ ถูกต้อง! เก่งมาก! ได้รับคะแนนแล้ว";
+
+  }
+
+
+  // หมดเวลา
+
+  else if (choice === -1) {
+
+    document.getElementById("status")
+      .textContent =
+      "หมดเวลา! คำตอบที่ถูกคือ " +
+      q.options[q.answer];
+
+  }
+
+
+  // ตอบผิด
+
+  else {
+
+    document.getElementById("status")
+      .textContent =
+      "ยังไม่ถูกนะ! คำตอบที่ถูกคือ " +
+      q.options[q.answer];
+
+  }
+
+
+  document.getElementById("score")
+    .textContent = score;
+
+
+  // ไปข้อถัดไปอัตโนมัติหลัง 2 วินาที
+
+  nextTimeout = setTimeout(() => {
+
+    current++;
+
+    loadQuestion();
+
+  }, 2000);
+
+}
+
+
+// ===================================
+// จบเกม
+// ===================================
+
+function endGame() {
+
+  stopGameActivity();
+
+  showPage("result");
+
+  const accuracy =
+    Math.round(correctCount / questions.length * 100);
+
+  document.getElementById("finalScore")
+    .textContent = score + " คะแนน";
+
+  document.getElementById("accuracy")
+    .textContent = "ความแม่นยำ " + accuracy + "%";
+
+
+  let rank;
+  let description;
+
+  if (accuracy >= 90) {
+
+    rank = "GUARDIAN LEGEND";
+    description = "สุดยอด! คุณคือผู้พิทักษ์เสียงระดับตำนาน";
+
+  } else if (accuracy >= 75) {
+
+    rank = "ECHO MASTER";
+    description = "ยอดเยี่ยม! คุณมีทักษะการฟังที่ดีมาก";
+
+  } else if (accuracy >= 50) {
+
+    rank = "SOUND HUNTER";
+    description = "ดีมาก! คุณเริ่มแยกแยะเสียงได้แล้ว";
+
+  } else if (accuracy >= 25) {
+
+    rank = "ECHO SCOUT";
+    description = "ฝึกฝนอีกนิด คุณจะเก่งขึ้น";
+
+  } else {
+
+    rank = "SOUND NOVICE";
+    description = "เริ่มต้นฝึกฝนการฟังเสียงต่อไปนะ";
+
+  }
+
+  document.getElementById("rank")
+    .textContent = rank;
+
+  document.getElementById("rankDescription")
+    .textContent = description;
+
+  document.getElementById("bar").style.width = "100%";
+
+}
+
+
+// ===================================
+// กลับหน้าหลัก
+// ===================================
+
+function goHome() {
+
+  stopGameActivity();
+
+  showPage("home");
+
+}
+
+
+// ===================================
+// กดเลข 1-4 เพื่อตอบ
+// ===================================
+
+document.addEventListener("keydown", event => {
+
+  if (document.getElementById("game")
+      .classList.contains("hidden")) return;
+
+  if (event.repeat || answered) return;
+
+  const number = Number(event.key);
+
+  if (number >= 1 && number <= 4) {
+
+    selectAnswer(number - 1);
+
+  }
+
+});
+
+</script>
+
+</body>
+</html>
